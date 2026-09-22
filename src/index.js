@@ -3,6 +3,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import env from "./config/env.js";
+import errorMiddleware from "./middlewares/error.middleware.js";
 
 
 const app = express();
@@ -27,8 +28,12 @@ app.get("/api/v1/health", (req, res) => {
 
 
 
+
 //middleware
 
+
+
+app.use(errorMiddleware); // at the end
 
 
 export default app;
