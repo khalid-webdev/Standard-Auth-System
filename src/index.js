@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import env from "./config/env.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
+import authRoutes from "./routes/auth.routes.js";
 
 
 const app = express();
@@ -26,6 +27,7 @@ app.get("/api/v1/health", (req, res) => {
   });
 });
 
+app.use("/api/v1/auth", authRoutes);
 
 
 
