@@ -6,7 +6,12 @@ const registerSchema = Joi.object({
   password: Joi.string().required().min(6),
 });
 
+const loginSchema = Joi.object({
+  email: Joi.string().email().lowercase().trim(),
+  password: Joi.string().required(),
+});
 
 export {
   registerSchema,
+  loginSchema
 }
