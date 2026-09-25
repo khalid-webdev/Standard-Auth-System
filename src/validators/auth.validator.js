@@ -17,8 +17,15 @@ const changePasswordSchema = Joi.object({
 });
 
 
+const forgetPasswordSchema = Joi.object({
+  email: Joi.string().email().required().trim().lowercase()
+});
+
+
+
 export {
   registerSchema,
   loginSchema,
-  changePasswordSchema
+  changePasswordSchema,
+  forgetPasswordSchema
 }

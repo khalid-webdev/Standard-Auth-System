@@ -114,6 +114,16 @@ const changePassword = asyncHandler(async (req, res) => {
   });
 });
 
+//* ------------------------ forgetPassword with email ----------------------- */
+const forgetPassword = asyncHandler(async (req, res) => {
+  const result = await authService.forgetPassword(req.body.email);
+
+  res.status(200).json({
+    success: true,
+    message: "If an account exists with this email. a password reset link has been sent.",
+  });
+
+})
 
 export default {
   register,
@@ -122,5 +132,6 @@ export default {
   getMe,
   logout,
   logoutAll,
-  changePassword
+  changePassword,
+  forgetPassword
 }

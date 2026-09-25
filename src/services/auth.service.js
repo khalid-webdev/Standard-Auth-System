@@ -1,7 +1,10 @@
+import env from "../config/env.js";
+import ResetPassword from "../models/ResetPassword.js";
 import User from "../models/User.js";
 import ApiError from "../utils/ApiError.js";
 import { generateAccessToken } from "../utils/jwt.js";
 import {comparePassword, hashPassword} from "../utils/password.js";
+import { generateResetPasswordToken, hashResetPasswordToken } from "../utils/resetPasswordToken.js";
 import { createBothTokens, revokeAllUserRefreshToken } from "./token.service.js";
 
 
@@ -95,14 +98,50 @@ const changePassword = async(userId,currentPassword,newPassword) => {
   return {
     user: user.toJSON()
   }
-
-
 }
 
+//? resetPassword this will be global api
+
+const forgetPassword = async (email) => {
+  const user = await User.findOne({email});
+
+  if (!user) {
+
+    return;
+  }
+
+  // delete old model data
+
+  await ResetPassword.deleteMany({ user: user._id });
+
+  const resetToken = generateResetPasswordToken();
+
+  const hashResetToken = hashResetPasswordToken(resetToken);
+
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+ await ResetPassword.create({
+    user: user._id,
+    hashResetToken,
+    expiresAt
+  });
+
+  const resetUrl = `${env.clientUri}/api/v1/reset-password?token=${resetToken}`
+
+  /*
+   * Temporary development output.
+   *
+   * Later this will be replaced
+   * with an email sending service. like sendGrid/ smtp or else
+   */
+  console.log("Password reset url",resetUrl);
+
+}
 
 export default {
   register,
   login,
   getMe,
-  changePassword
+  changePassword,
+  forgetPassword
 };
