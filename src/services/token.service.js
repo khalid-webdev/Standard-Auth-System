@@ -28,6 +28,7 @@ const findSavedRefreshToken = async (refreshToken) => {
 /* -------------------------- create refresh token -------------------------- */
 
 const createBothTokens = async (userId, familyId = generateFamilyId(), session = null) => {
+
   const accessToken = generateAccessToken(userId);
 
   const refreshToken = generateRefreshToken();

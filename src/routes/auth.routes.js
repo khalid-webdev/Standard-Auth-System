@@ -1,6 +1,6 @@
 import express from "express";
 import validate from '../middlewares/validate.js';
-import { loginSchema, registerSchema } from "../validators/auth.validator.js";
+import { changePasswordSchema, loginSchema, registerSchema } from "../validators/auth.validator.js";
 import authController from "../controllers/auth.controller.js";
 import auth from "../middlewares/auth.js";
 
@@ -17,5 +17,8 @@ router.get("/me", auth, authController.getMe);
 router.post("/logout", authController.logout);
 router.post("/logout-all", auth, authController.logoutAll);
 
+
+//* ----------------------------- password related routes ---------------------------- */
+ router.post("/change-password",validate(changePasswordSchema),auth,authController.changePassword);
 
 export default router;

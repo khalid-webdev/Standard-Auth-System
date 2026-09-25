@@ -2,7 +2,7 @@ import User from "../models/User.js";
 import ApiError from "../utils/ApiError.js";
 import { generateAccessToken } from "../utils/jwt.js";
 import {comparePassword, hashPassword} from "../utils/password.js";
-import { createBothTokens } from "./token.service.js";
+import { createBothTokens, revokeAllUserRefreshToken } from "./token.service.js";
 
 
 const register = async ({ name, email, password }) => {
@@ -11,7 +11,7 @@ const register = async ({ name, email, password }) => {
   const existing = await User.findOne({ email: normalizeEmail });
 
   if (existing) {
-    throw new ApiError(400, "An account already register with this email");
+    throw new ApiError(400, "An account is already register with this email");
   }
 
   const hashedPassword = await hashPassword(password);
@@ -31,6 +31,7 @@ const register = async ({ name, email, password }) => {
 /* ------------------------------user login service ----------------------------- */
 
 const login = async ({ email, password }) => {
+
   const normalizeEmail = email.trim().toLowerCase();
   const user = await User.findOne({ email: normalizeEmail }).select("+password");
 
@@ -45,7 +46,7 @@ const login = async ({ email, password }) => {
   }
 
 
-  const {accessToken,refreshToken} =await createBothTokens(user._id.toString());
+  const {accessToken,refreshToken} =await createBothTokens(user._id.toString())
 
 
   return {
@@ -67,9 +68,41 @@ const getMe = async (userId) => {
   return { user: user.toJSON() }
 };
 
+
+
+
+//? change password
+
+const changePassword = async(userId,currentPassword,newPassword) => {
+  const user = await User.findById(userId).select("+password");
+
+  if (!user) {
+    throw new ApiError(404, "User not found!");
+  }
+
+  const isMatch = await comparePassword(currentPassword, user.password);
+
+  if (!isMatch) {
+    throw new ApiError(401, "Current password is incorrect.");
+  };
+
+  const hashNewPassword = await hashPassword(newPassword);
+
+  user.password = hashNewPassword;
+  await user.save();
+  await revokeAllUserRefreshToken(userId);
+
+  return {
+    user: user.toJSON()
+  }
+
+
+}
+
+
 export default {
   register,
   login,
-  getMe
+  getMe,
+  changePassword
 };
-

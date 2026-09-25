@@ -14,9 +14,10 @@ const register = asyncHandler(async (req, res) => {
 
 });
 
-/* ---------------------------- login controller ---------------------------- */
+//* ---------------------------- login controller ---------------------------- */
 
 const login = asyncHandler(async (req, res) => {
+
   const result = await authService.login(req.body);
 
   res.cookie("refreshToken", result.refreshToken, cookieOptions);
@@ -29,7 +30,7 @@ const login = asyncHandler(async (req, res) => {
   });
 });
 
-/* --------------------------- refresh controller --------------------------- */
+//* --------------------------- refresh controller --------------------------- */
 const refresh = asyncHandler(async (req, res) => {
   const refreshToken = req.cookies.refreshToken;
 
@@ -46,6 +47,8 @@ const refresh = asyncHandler(async (req, res) => {
   });
 });
 
+
+//* ------------------------- // get the current user ------------------------ */
 const getMe = asyncHandler(async (req, res) => {
   const userId = req.user.id;
 
@@ -59,7 +62,7 @@ const getMe = asyncHandler(async (req, res) => {
 });
 
 
-/* ---------------------------- logout controller --------------------------- */
+//* ---------------------------- logout controller --------------------------- */
 const logout = asyncHandler(async (req, res) => {
   const refreshToken = req.cookies.refreshToken;
 
@@ -79,8 +82,7 @@ const logout = asyncHandler(async (req, res) => {
 });
 
 
-/* -------------------------- lgout all controller -------------------------- */
-
+//* -------------------------- lgout all controller -------------------------- */
 const logoutAll = asyncHandler(async (req, res) => {
 
   const userId = req.user.id;
@@ -95,11 +97,30 @@ const logoutAll = asyncHandler(async (req, res) => {
 });
 
 
+//* -------------------------- change user password -------------------------- */
+
+const changePassword = asyncHandler(async (req, res) => {
+
+  const userId = req.user.id;
+  const { currentPassword, newPassword } = req.body;
+
+  const result = await authService.changePassword(userId, currentPassword, newPassword);
+
+  //clear cookie
+  res.clearCookie("refreshToken", cookieOptions);
+  res.status(200).json({
+    success: true,
+    message: "Password has changed successfully.Please login now!",
+  });
+});
+
+
 export default {
   register,
   login,
   refresh,
   getMe,
   logout,
-  logoutAll
+  logoutAll,
+  changePassword
 }

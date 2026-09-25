@@ -11,7 +11,14 @@ const loginSchema = Joi.object({
   password: Joi.string().required(),
 });
 
+const changePasswordSchema = Joi.object({
+  currentPassword: Joi.string().required(),
+  newPassword: Joi.string().min(6).max(100).required()
+});
+
+
 export {
   registerSchema,
-  loginSchema
+  loginSchema,
+  changePasswordSchema
 }
