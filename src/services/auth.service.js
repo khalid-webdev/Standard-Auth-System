@@ -1,5 +1,6 @@
+import mongoose from "mongoose";
 import env from "../config/env.js";
-import ResetPassword from "../models/ResetPassword.js";
+import PasswordReset from "../models/PasswordReset.js";
 import User from "../models/User.js";
 import ApiError from "../utils/ApiError.js";
 import { generateAccessToken } from "../utils/jwt.js";
@@ -112,7 +113,7 @@ const forgetPassword = async (email) => {
 
   // delete old model data
 
-  await ResetPassword.deleteMany({ user: user._id });
+  await PasswordReset.deleteMany({ user: user._id });
 
   const resetToken = generateResetPasswordToken();
 
@@ -120,7 +121,7 @@ const forgetPassword = async (email) => {
 
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
- await ResetPassword.create({
+ await PasswordReset.create({
     user: user._id,
     hashResetToken,
     expiresAt
@@ -138,10 +139,69 @@ const forgetPassword = async (email) => {
 
 }
 
+/* ---------- reset password after getting the forget password link --------- */
+
+// we are gonna use mongoose transaction
+// 1. update password,
+// 2. resetPassword model has used property: set it to used with new date
+// 3. then revoke all user refreshtoken in for revoke all token related that token
+
+const resetPassword = async ({token, newPassword}) => {
+  const hashResetToken = hashResetPasswordToken(token);
+  const hashNewPassword = await hashPassword(newPassword);
+
+  //start the session
+  const session = await mongoose.startSession();
+
+  try {
+    let user;
+    await session.withTransaction(async () => {
+      const resetToken = await PasswordReset.findOne({ hashResetToken }).session(session);
+      if (!resetToken) {
+        throw new ApiError(401, "Invalid or expired password reset token");
+      }
+
+      if (resetToken.expiresAt <= new Date()) {
+        throw new ApiError(401,"Password reset token has expired!")
+      }
+
+      if (resetToken.usedAt) {
+        throw new ApiError(401, "Password reset token has already been used!");
+      }
+
+      //update the password
+
+      user = await User.findById(resetToken.user).session(session);
+
+      if (!user) {
+        throw new ApiError(404,"User not found!")
+      }
+
+      user.password = hashNewPassword;
+      await user.save({ session });
+
+      //so it's time to set used the token
+      resetToken.usedAt = new Date();
+
+      await resetToken.save({session})
+
+      //revoke all user privious refresh token
+      await revokeAllUserRefreshToken(user._id, session);
+    }); //end here withTransaction
+
+    return { user: user.toJSON() };
+
+  } finally {
+    await session.endSession();
+  }
+}
+
+
 export default {
   register,
   login,
   getMe,
   changePassword,
-  forgetPassword
+  forgetPassword,
+  resetPassword
 };

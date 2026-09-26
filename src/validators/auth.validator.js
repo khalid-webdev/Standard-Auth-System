@@ -21,11 +21,15 @@ const forgetPasswordSchema = Joi.object({
   email: Joi.string().email().required().trim().lowercase()
 });
 
-
+const resetPasswordSchema = Joi.object({
+  token: Joi.string().required(),
+  newPassword: Joi.string().required().min(6).max(100)
+});
 
 export {
   registerSchema,
   loginSchema,
   changePasswordSchema,
-  forgetPasswordSchema
+  forgetPasswordSchema,
+  resetPasswordSchema
 }

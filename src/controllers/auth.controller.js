@@ -108,7 +108,7 @@ const changePassword = asyncHandler(async (req, res) => {
 
   //clear cookie
   res.clearCookie("refreshToken", cookieOptions);
-  res.status(200).json({
+  return res.status(200).json({
     success: true,
     message: "Password has changed successfully.Please login now!",
   });
@@ -118,12 +118,21 @@ const changePassword = asyncHandler(async (req, res) => {
 const forgetPassword = asyncHandler(async (req, res) => {
   const result = await authService.forgetPassword(req.body.email);
 
-  res.status(200).json({
+  return res.status(200).json({
     success: true,
     message: "If an account exists with this email. a password reset link has been sent.",
   });
 
-})
+});
+
+const resetPassword = asyncHandler(async (req, res) => {
+
+  const result = await authService.resetPassword(req.body);
+  return res.status(200).json({
+    success: true,
+    message: "Reset password successfully. Please login now!",
+  });
+});
 
 export default {
   register,
@@ -133,5 +142,6 @@ export default {
   logout,
   logoutAll,
   changePassword,
-  forgetPassword
+  forgetPassword,
+  resetPassword
 }
