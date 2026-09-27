@@ -7,7 +7,7 @@ const getAllUsers = asyncHandler(async (req, res) => {
 
   return res.status(200).json({
     success: true,
-    message: "Users retrieved successfully!",
+    message: result.users.length ? "Users retrieved successfully!" : "No User found!",
     data: result.users,
     pagination:result.pagination
   });

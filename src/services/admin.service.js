@@ -6,7 +6,7 @@ const getAllUsers = async(queryParams = {}) => {
   const { search, role, isActive } = queryParams;
 
   const page = Math.max(1, Number(queryParams.page) || 1);
-  const limit = Math.max(1, Number(queryParams.limit) || 5);
+  const limit = Math.max(1, Number(queryParams.limit) || 8);
 
   const filter = {};
 
