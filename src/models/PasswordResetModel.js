@@ -16,6 +16,6 @@ passwordResetSchema.index(
 );
 
 
-const PasswordReset = mongoose.model("PasswordReset", passwordResetSchema);
+const PasswordResetModel = mongoose.model("PasswordResetModel", passwordResetSchema);
 
-export default PasswordReset;
+export default PasswordResetModel;

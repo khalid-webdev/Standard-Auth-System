@@ -14,7 +14,7 @@ router.post("/refresh", authController.refresh);
 
 router.get("/me", auth, authController.getMe);
 
-router.post("/logout", authController.logout);
+router.post("/logout", auth,authController.logout);
 router.post("/logout-all", auth, authController.logoutAll);
 
 

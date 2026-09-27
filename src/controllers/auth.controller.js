@@ -4,12 +4,12 @@ import asyncHandler from '../utils/asyncHandler.js';
 import cookieOptions from '../utils/cookieOptions.js';
 
 const register = asyncHandler(async (req, res) => {
-  const result = await authService.register(req.body);
+  const user = await authService.register(req.body);
 
   return res.status(201).json({
     success: true,
     message: "User successfully registered. Now login!",
-    data: result,
+    data: user,
   });
 
 });
@@ -23,6 +23,7 @@ const login = asyncHandler(async (req, res) => {
   res.cookie("refreshToken", result.refreshToken, cookieOptions);
 
   delete result.refreshToken;
+
   return res.status(200).json({
     success: true,
     message: "User logged in successfully",
@@ -66,7 +67,6 @@ const getMe = asyncHandler(async (req, res) => {
 const logout = asyncHandler(async (req, res) => {
   const refreshToken = req.cookies.refreshToken;
 
-
   if (refreshToken) {
     await revokeRefreshToken(refreshToken);
   }
@@ -76,9 +76,6 @@ const logout = asyncHandler(async (req, res) => {
     success: true,
     message: "Logout successfull!",
   })
-
-
-
 });
 
 
@@ -104,7 +101,7 @@ const changePassword = asyncHandler(async (req, res) => {
   const userId = req.user.id;
   const { currentPassword, newPassword } = req.body;
 
-  const result = await authService.changePassword(userId, currentPassword, newPassword);
+  await authService.changePassword(userId, currentPassword, newPassword);
 
   //clear cookie
   res.clearCookie("refreshToken", cookieOptions);
@@ -125,9 +122,11 @@ const forgetPassword = asyncHandler(async (req, res) => {
 
 });
 
+/* ----------- //? reset password after forget password link send ----------- */
 const resetPassword = asyncHandler(async (req, res) => {
 
-  const result = await authService.resetPassword(req.body);
+  await authService.resetPassword(req.body);
+
   return res.status(200).json({
     success: true,
     message: "Reset password successfully. Please login now!",

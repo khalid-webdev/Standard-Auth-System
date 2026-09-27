@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import env from "../config/env.js";
-import PasswordReset from "../models/PasswordReset.js";
+import PasswordResetModel from "../models/PasswordResetModel.js";
 import User from "../models/User.js";
 import ApiError from "../utils/ApiError.js";
 import { generateAccessToken } from "../utils/jwt.js";
@@ -113,7 +113,7 @@ const forgetPassword = async (email) => {
 
   // delete old model data
 
-  await PasswordReset.deleteMany({ user: user._id });
+  await PasswordResetModel.deleteMany({ user: user._id });
 
   const resetToken = generateResetPasswordToken();
 
@@ -121,7 +121,7 @@ const forgetPassword = async (email) => {
 
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
- await PasswordReset.create({
+  await PasswordResetModel.create({
     user: user._id,
     hashResetToken,
     expiresAt
@@ -156,7 +156,7 @@ const resetPassword = async ({token, newPassword}) => {
   try {
     let user;
     await session.withTransaction(async () => {
-      const resetToken = await PasswordReset.findOne({ hashResetToken }).session(session);
+      const resetToken = await PasswordResetModel.findOne({ hashResetToken }).session(session);
       if (!resetToken) {
         throw new ApiError(401, "Invalid or expired password reset token");
       }

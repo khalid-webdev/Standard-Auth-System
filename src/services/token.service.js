@@ -1,7 +1,7 @@
 import env from "../config/env.js";
 import { generateAccessToken } from "../utils/jwt.js"
 import { generateFamilyId, generateRefreshToken, hashRefreshToken } from "../utils/refreshToken.js";
-import Refresh from "../models/Refresh.js";
+import RefreshModel from "../models/RefreshModel.js";
 import ApiError from "../utils/ApiError.js";
 import mongoose from "mongoose";
 
@@ -13,7 +13,7 @@ const findSavedRefreshToken = async (refreshToken) => {
   }
   const hashToken = hashRefreshToken(refreshToken);
 
-  const savedToken = await Refresh.findOne({ hashToken });
+  const savedToken = await RefreshModel.findOne({ hashToken });
   if (!savedToken) {
     throw new ApiError(400, "Invalid refresh token");
   }
@@ -46,9 +46,9 @@ const createBothTokens = async (userId, familyId = generateFamilyId(), session =
   };
 
   if (session) {
-    await Refresh.create([newRefresh], { session });
+    await RefreshModel.create([newRefresh], { session });
   } else {
-    await Refresh.create(newRefresh);
+    await RefreshModel.create(newRefresh);
   }
 
   return {
@@ -74,7 +74,7 @@ const rotateRefreshToken = async (refreshToken) => {
   try {
  await session.withTransaction(async () => {
 
-      const storedRefresh = await Refresh.findOne({ hashToken }).session(session);
+      const storedRefresh = await RefreshModel.findOne({ hashToken }).session(session);
 
       if (!storedRefresh) {
         throw new ApiError(401, "Invalid refresh token!");
@@ -93,7 +93,7 @@ const rotateRefreshToken = async (refreshToken) => {
 
       const { accessToken, refreshToken: newRefreshToken, hashedRefreshToken: newHashRefreshToken } = await createBothTokens(storedRefresh.user, storedRefresh.familyId, session);
 
-      const updateResult = await Refresh.updateOne({
+      const updateResult = await RefreshModel.updateOne({
         _id: storedRefresh._id,
         revokeAt: null
       }, {
@@ -144,7 +144,7 @@ const revokeRefreshToken = async (refreshToken) => {
 /* --------------------- //for only to revoke family id --------------------- */
 
 const revokeTokenFamily = async (familyId,session=null) => {
-  await Refresh.updateMany({
+  await RefreshModel.updateMany({
     familyId: familyId,
     revokeAt: null
   }, {
@@ -158,7 +158,7 @@ const revokeTokenFamily = async (familyId,session=null) => {
 /* --------------------------- logout all service --------------------------- */
 
 const revokeAllUserRefreshToken = async (userId,session=null) => {
-  const result = await Refresh.updateMany({
+  const result = await RefreshModel.updateMany({
     user: userId,
     revokeAt: null
   }, {

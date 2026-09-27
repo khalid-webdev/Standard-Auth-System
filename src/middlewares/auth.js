@@ -2,6 +2,7 @@ import ApiError from "../utils/ApiError.js";
 import User from "../models/User.js";
 import { verifyAccessToken } from "../utils/jwt.js";
 
+
 const auth = async(req,res,next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {

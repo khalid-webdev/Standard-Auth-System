@@ -14,6 +14,6 @@ refreshSchema.index(
   { expireAfterSeconds: 0 }
 );
 
-const Refresh = mongoose.model("Refresh", refreshSchema);
+const RefreshModel = mongoose.model("RefreshModel", refreshSchema);
 
-export default Refresh;
+export default RefreshModel;
